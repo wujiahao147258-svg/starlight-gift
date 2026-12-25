@@ -1,783 +1,190 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Today belongs to you ✨</title>
-  <link rel="preconnect" href="https://fonts.loli.net" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.loli.net/css2?family=Dancing+Script:wght@500;700&family=Great+Vibes&family=JetBrains+Mono:wght@300;400&family=Noto+Serif+SC:wght@300;500;600&family=Playfair+Display:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --font-display: 'Great Vibes', 'Dancing Script', 'STKaiti', 'KaiTi', cursive;
-      --font-serif: 'Playfair Display', 'Noto Serif SC', 'STSong', Georgia, serif;
-      --font-mono: 'JetBrains Mono', Consolas, monospace;
-      --glass-bg: rgba(16, 18, 34, 0.42);
-      --glass-border: rgba(255, 224, 240, 0.24);
-      --pink-glow: rgba(255, 168, 208, 0.72);
-      --gold-glow: rgba(255, 222, 148, 0.85);
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #04050d;
-      color: #f4eef8;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      -webkit-font-smoothing: antialiased;
-      user-select: none;
-    }
-
-    #webgl-container {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-
-    /* ==================== TOP TOOLBAR ==================== */
-    .top-bar {
-      position: fixed;
-      top: 18px;
-      right: 20px;
-      z-index: 40;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .pill-btn {
-      background: rgba(12, 15, 28, 0.52);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 232, 245, 0.18);
-      color: rgba(244, 238, 250, 0.86);
-      font-size: 12.5px;
-      padding: 7px 13px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      letter-spacing: 0.03em;
-    }
-
-    .pill-btn:hover {
-      background: rgba(255, 196, 226, 0.18);
-      border-color: rgba(255, 210, 235, 0.55);
-      color: #fff;
-      transform: translateY(-1px);
-    }
-
-    .pill-btn.active {
-      background: rgba(255, 168, 212, 0.24);
-      border-color: rgba(255, 196, 226, 0.72);
-      color: #fff;
-      box-shadow: 0 0 16px rgba(255, 160, 208, 0.32);
-    }
-
-    /* ==================== ACT 0: OPENING ==================== */
-    .stage-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 15;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.9s ease, transform 0.9s ease;
-    }
-
-    .stage-layer.hidden {
-      opacity: 0;
-      pointer-events: none !important;
-      transform: scale(0.97);
-    }
-
-    #openingLayer {
-      pointer-events: auto;
-      text-align: center;
-      padding: 24px;
-    }
-
-    .opening-title {
-      font-family: var(--font-display);
-      font-size: clamp(46px, 8.2vw, 96px);
-      font-weight: 400;
-      line-height: 1.18;
-      color: #fff7fc;
-      text-shadow:
-        0 0 10px rgba(255, 224, 240, 0.65),
-        0 0 26px rgba(255, 168, 214, 0.35);
-      margin-bottom: 10px;
-      animation: floatGentle 4.2s ease-in-out infinite;
-    }
-
-    .opening-name {
-      font-family: var(--font-serif);
-      font-size: clamp(16px, 2.2vw, 24px);
-      letter-spacing: 0.22em;
-      color: rgba(255, 230, 200, 0.88);
-      text-shadow: 0 0 16px rgba(255, 208, 148, 0.55);
-      margin-bottom: 42px;
-      font-style: italic;
-    }
-
-    .tap-open-btn {
-      pointer-events: auto;
-      background: rgba(255, 205, 230, 0.08);
-      backdrop-filter: blur(10px);
-      border: 1.5px solid rgba(255, 212, 234, 0.78);
-      color: #fff5fa;
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-size: 18px;
-      letter-spacing: 0.08em;
-      padding: 13px 40px;
-      border-radius: 999px;
-      cursor: pointer;
-      box-shadow:
-        0 0 22px rgba(255, 168, 214, 0.48),
-        inset 0 0 18px rgba(255, 186, 222, 0.22);
-      transition: all 0.35s ease;
-      animation: pulseGlow 2.4s ease-in-out infinite;
-    }
-
-    .tap-open-btn:hover {
-      background: rgba(255, 185, 220, 0.22);
-      transform: scale(1.05);
-      box-shadow:
-        0 0 34px rgba(255, 168, 214, 0.78),
-        inset 0 0 24px rgba(255, 210, 235, 0.35);
-    }
-
-    @keyframes floatGentle {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 20px rgba(255, 168, 214, 0.45), inset 0 0 16px rgba(255, 186, 222, 0.2); }
-      50% { box-shadow: 0 0 34px rgba(255, 186, 224, 0.78), inset 0 0 22px rgba(255, 204, 232, 0.34); }
-    }
-
-    /* ==================== ACT 1: FLOATING WISH CARDS ==================== */
-    #wishCardsLayer {
-      perspective: 1100px;
-      overflow: hidden;
-    }
-
-    .wish-card {
-      position: absolute;
-      padding: 16px 26px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(255, 220, 240, 0.22), rgba(160, 185, 255, 0.12));
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 235, 248, 0.42);
-      box-shadow:
-        0 10px 32px rgba(20, 10, 42, 0.45),
-        0 0 24px rgba(255, 175, 220, 0.26);
-      font-family: var(--font-display);
-      font-size: clamp(24px, 3.2vw, 40px);
-      color: #fff7fc;
-      text-shadow: 0 0 14px rgba(255, 210, 238, 0.9);
-      white-space: nowrap;
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.35);
-      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
-    }
-
-    .wish-card::before {
-      content: '● ● ●';
-      display: block;
-      font-family: sans-serif;
-      font-size: 7px;
-      letter-spacing: 3px;
-      color: rgba(255, 240, 248, 0.55);
-      margin-bottom: 6px;
-      text-align: left;
-    }
-
-    .wish-card.pink {
-      background: linear-gradient(135deg, rgba(255, 130, 195, 0.32), rgba(215, 110, 185, 0.16));
-      border-color: rgba(255, 188, 225, 0.55);
-    }
-
-    .wish-card.show {
-      opacity: 1;
-    }
-
-    /* ==================== ACT 2: ENVELOPE & LETTER ==================== */
-    #envelopeLayer {
-      pointer-events: auto;
-    }
-
-    .envelope-wrap {
-      position: relative;
-      width: min(440px, 86vw);
-      height: min(275px, 54vw);
-      cursor: pointer;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
-      filter: drop-shadow(0 20px 44px rgba(220, 110, 170, 0.34));
-    }
-
-    .envelope-wrap:hover {
-      transform: translateY(-6px) scale(1.02);
-    }
-
-    .envelope-body {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(145deg, #c988a9 0%, #b36c91 52%, #9a5579 100%);
-      border-radius: 8px;
-      border: 1.5px solid rgba(255, 226, 190, 0.65);
-      overflow: hidden;
-      box-shadow: inset 0 0 0 8px rgba(255, 232, 200, 0.12);
-    }
-
-    /* Inner diagonal envelope creases */
-    .envelope-body::before,
-    .envelope-body::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
-    .envelope-body::before {
-      background:
-        linear-gradient(to bottom right, transparent 49.4%, rgba(255, 225, 195, 0.55) 49.7%, rgba(255, 225, 195, 0.55) 50.3%, transparent 50.6%),
-        linear-gradient(to bottom left, transparent 49.4%, rgba(255, 225, 195, 0.55) 49.7%, rgba(255, 225, 195, 0.55) 50.3%, transparent 50.6%);
-    }
-
-    .envelope-flap {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 55%;
-      background: linear-gradient(180deg, #d79ab9 0%, #bd779c 100%);
-      clip-path: polygon(0 0, 100% 0, 50% 100%);
-      border-bottom: 1px solid rgba(255, 226, 190, 0.6);
-      transform-origin: top center;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .envelope-wrap.opening .envelope-flap {
-      transform: rotateX(180deg);
-    }
-
-    .wax-seal {
-      position: absolute;
-      left: 50%;
-      top: 52%;
-      transform: translate(-50%, -50%);
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #f06a8a 0%, #c83358 62%, #8d1c3a 100%);
-      box-shadow:
-        0 4px 16px rgba(90, 10, 35, 0.55),
-        inset 0 2px 6px rgba(255, 200, 215, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-size: 32px;
-      color: #ffe8c8;
-      text-shadow: 0 1px 4px rgba(80, 10, 30, 0.6);
-      border: 2px solid rgba(255, 215, 185, 0.45);
-      z-index: 3;
-    }
-
-    .envelope-caption {
-      position: absolute;
-      bottom: 18px;
-      width: 100%;
-      text-align: center;
-      font-family: var(--font-display);
-      font-size: 30px;
-      color: #fff3e6;
-      text-shadow: 0 2px 10px rgba(70, 20, 45, 0.6);
-      z-index: 3;
-    }
-
-    .envelope-hint {
-      margin-top: 20px;
-      font-size: 13px;
-      letter-spacing: 0.14em;
-      color: rgba(255, 232, 244, 0.72);
-    }
-
-    /* Letter Card */
-    .letter-card {
-      position: relative;
-      width: min(460px, 88vw);
-      min-height: min(420px, 70vh);
-      padding: clamp(28px, 5vw, 44px) clamp(24px, 4.5vw, 40px);
-      background: radial-gradient(circle at 20% 20%, #f9f6f2 0%, #eae4de 60%, #dfd6d2 100%);
-      color: #3e323c;
-      border-radius: 6px;
-      box-shadow:
-        0 24px 64px rgba(10, 6, 26, 0.65),
-        0 0 42px rgba(255, 208, 232, 0.28);
-      border: 1px solid rgba(212, 178, 128, 0.55);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      opacity: 0;
-      transform: translateY(24px) scale(0.94);
-      transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: auto;
-    }
-
-    .letter-card.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .letter-inner-frame {
-      position: absolute;
-      inset: 12px;
-      border: 1px solid rgba(198, 164, 112, 0.45);
-      pointer-events: none;
-    }
-
-    .letter-ornament-top {
-      text-align: center;
-      color: #b89158;
-      font-size: 15px;
-      letter-spacing: 0.4em;
-      margin-bottom: 18px;
-    }
-
-    .letter-body {
-      font-family: var(--font-serif);
-      font-size: clamp(16px, 2.3vw, 20px);
-      line-height: 1.85;
-      color: #3c303a;
-      white-space: pre-wrap;
-      min-height: 170px;
-    }
-
-    .letter-sign {
-      margin-top: 22px;
-      font-family: var(--font-display);
-      font-size: clamp(32px, 4.6vw, 46px);
-      color: #b98a42;
-      text-align: right;
-      text-shadow: 0 0 12px rgba(212, 168, 86, 0.25);
-    }
-
-    .letter-next-btn {
-      margin-top: 22px;
-      align-self: center;
-      background: linear-gradient(135deg, #c77da2, #9b6cc2);
-      color: #fff;
-      border: none;
-      padding: 10px 26px;
-      border-radius: 999px;
-      font-size: 13.5px;
-      letter-spacing: 0.08em;
-      cursor: pointer;
-      box-shadow: 0 6px 20px rgba(165, 95, 165, 0.38);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .letter-next-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 26px rgba(185, 110, 185, 0.55);
-    }
-
-    /* ==================== ACT 3: FINALE OVERLAYS ==================== */
-    /* Left noel.js code panel (shown in Christmas Tree / Dual mode) */
-    .noel-code {
-      position: fixed;
-      left: clamp(18px, 4vw, 56px);
-      top: 50%;
-      transform: translateY(-52%);
-      z-index: 12;
-      pointer-events: none;
-      font-family: var(--font-mono);
-      font-size: clamp(11px, 1.05vw, 13px);
-      line-height: 1.65;
-      color: rgba(214, 228, 248, 0.84);
-      opacity: 0;
-      transition: opacity 0.8s ease;
-    }
-
-    .noel-code.visible {
-      opacity: 1;
-    }
-
-    .noel-code-head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 14px;
-      color: rgba(235, 242, 255, 0.9);
-      letter-spacing: 0.06em;
-    }
-
-    .noel-code-head::after {
-      content: '';
-      width: 80px;
-      height: 1px;
-      background: linear-gradient(90deg, rgba(210, 226, 250, 0.45), transparent);
-    }
-
-    .noel-line {
-      white-space: pre;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
-
-    .noel-line.show { opacity: 1; }
-    .noel-num { display: inline-block; width: 24px; color: rgba(145, 165, 195, 0.45); }
-    .tk-c { color: rgba(155, 172, 198, 0.56); font-style: italic; }
-    .tk-k { color: #c4b5fd; }
-    .tk-s { color: #e2e8f0; }
-    .tk-g { color: #fcd34d; }
-    .tk-b { color: #7dd3fc; }
-    .tk-r { color: #fda4af; }
-    .tk-p { color: #fdba74; }
-
-    /* Finale Bottom Title & Action Bar */
-    .finale-hud {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 24px;
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      pointer-events: none;
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 1s ease, transform 1s ease;
-    }
-
-    .finale-hud.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .finale-title {
-      font-family: var(--font-display);
-      font-size: clamp(40px, 6.8vw, 78px);
-      line-height: 1.1;
-      color: #fff6e4;
-      text-align: center;
-      padding: 0 18px;
-      text-shadow:
-        0 0 10px rgba(255, 224, 164, 0.68),
-        0 0 26px rgba(255, 182, 128, 0.35);
-    }
-
-    .finale-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      pointer-events: auto;
-    }
-
-    .magic-btn {
-      background: linear-gradient(135deg, rgba(255, 176, 214, 0.26), rgba(145, 170, 255, 0.22));
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 224, 240, 0.45);
-      color: #fff;
-      font-size: 13px;
-      padding: 9px 18px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      box-shadow: 0 4px 18px rgba(180, 110, 200, 0.28);
-    }
-
-    .magic-btn:hover {
-      transform: translateY(-2px);
-      background: linear-gradient(135deg, rgba(255, 176, 214, 0.42), rgba(145, 170, 255, 0.36));
-      box-shadow: 0 6px 24px rgba(255, 160, 210, 0.48);
-    }
-
-    /* ==================== CUSTOMIZER MODAL ==================== */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(4, 6, 16, 0.72);
-      backdrop-filter: blur(10px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.28s ease;
-    }
-
-    .modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .modal-card {
-      width: min(460px, 94vw);
-      max-height: 90vh;
-      overflow-y: auto;
-      background: rgba(18, 20, 38, 0.94);
-      border: 1px solid rgba(255, 215, 238, 0.28);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
-      color: #f4eef8;
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-
-    .modal-header h2 {
-      font-size: 17px;
-      font-weight: 600;
-      color: #ffe8f4;
-    }
-
-    .close-x {
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.6);
-      font-size: 22px;
-      cursor: pointer;
-      line-height: 1;
-    }
-
-    .close-x:hover { color: #fff; }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12.5px;
-      color: rgba(235, 224, 245, 0.78);
-      margin-bottom: 6px;
-    }
-
-    .field input,
-    .field textarea,
-    .field select {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 224, 240, 0.22);
-      border-radius: 10px;
-      color: #fff;
-      font-size: 14px;
-      padding: 10px 12px;
-      outline: none;
-      font-family: inherit;
-    }
-
-    .field input:focus,
-    .field textarea:focus,
-    .field select:focus {
-      border-color: rgba(255, 178, 220, 0.8);
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .field select option {
-      background: #16182c;
-      color: #fff;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 18px;
-    }
-
-    .btn-primary {
-      flex: 1;
-      background: linear-gradient(135deg, #ec7cb4, #8b74f6);
-      color: #fff;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .btn-secondary {
-      flex: 1;
-      background: rgba(255, 255, 255, 0.1);
-      color: #fff;
-      border: 1px solid rgba(255, 224, 240, 0.28);
-      padding: 11px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .toast {
-      position: fixed;
-      top: 72px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-10px);
-      z-index: 80;
-      background: rgba(22, 26, 48, 0.92);
-      border: 1px solid rgba(255, 200, 232, 0.45);
-      color: #fff;
-      padding: 10px 20px;
-      border-radius: 999px;
-      font-size: 13px;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.3s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    @media (max-width: 768px) {
-      .top-bar { top: 12px; right: 12px; gap: 6px; }
-      .pill-btn { font-size: 11.5px; padding: 6px 10px; }
-      .noel-code { top: 68px; transform: none; font-size: 10.5px; }
-    }
-  </style>
-</head>
-<body>
-  <div id="webgl-container"></div>
-
-  <!-- Top Controls -->
-  <header class="top-bar" id="topBar">
-    <button class="pill-btn active" id="modeCakeBtn" type="button">🎂 星空蛋糕</button>
-    <button class="pill-btn" id="modeTreeBtn" type="button">🎄 极光圣诞树</button>
-    <button class="pill-btn" id="modeBothBtn" type="button">✨ 双景合体</button>
-    <button class="pill-btn" id="customizeBtn" type="button">✏️ 改名字/字体</button>
-    <button class="pill-btn" id="soundBtn" type="button">🔇 开声</button>
-    <button class="pill-btn" id="replayBtn" type="button">↻ 重播</button>
-  </header>
-
-  <!-- Act 0: Opening -->
-  <section class="stage-layer" id="openingLayer">
-    <h1 class="opening-title" id="openingTitleText">Today belongs to you</h1>
-    <p class="opening-name" id="openingNameText">For Someone Special</p>
-    <button class="tap-open-btn" id="tapOpenBtn" type="button">♡ Tap to open</button>
-  </section>
-
-  <!-- Act 1: Floating Wish Cards -->
-  <section class="stage-layer hidden" id="wishCardsLayer"></section>
-
-  <!-- Act 2: Envelope & Letter -->
-  <section class="stage-layer hidden" id="envelopeLayer">
-    <div class="envelope-wrap" id="envelopeWrap">
-      <div class="envelope-body"></div>
-      <div class="envelope-flap"></div>
-      <div class="wax-seal">E</div>
-      <div class="envelope-caption" id="envelopeCaption">for you</div>
-    </div>
-    <p class="envelope-hint" id="envelopeHint">轻点信封拆开祝福</p>
-
-    <div class="letter-card" id="letterCard" style="display: none;">
-      <div class="letter-inner-frame"></div>
-      <div>
-        <div class="letter-ornament-top">✦ &nbsp; ♡ &nbsp; ✦</div>
-        <div class="letter-body" id="letterBodyText"></div>
-      </div>
-      <div>
-        <div class="letter-sign" id="letterSignText">Happy Birthday</div>
-        <div style="text-align:center;">
-          <button class="letter-next-btn" id="letterNextBtn" type="button">点亮星空湖面 ✨</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#02040a" />
+    <meta name="description" content="雪落成冬，树亮成星，愿你平安顺遂。点亮一棵为你生长的冬夜星尘圣诞树。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="雪落成冬，树亮成星 · 圣诞礼物" />
+    <meta property="og:description" content="点亮属于你的冬夜星尘圣诞树，轻触树顶星光有惊喜。" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050a18'/%3E%3Cpath d='M16 4l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7-5.4-4.7 7.1-.6z' fill='%23ffdca0'/%3E%3C/svg%3E" />
+    <title>Merry Christmas</title>
+    <style>
+      html, body, #app {
+        margin: 0;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+        background: #02040a;
+      }
+      #customFab {
+        position: fixed;
+        bottom: 22px;
+        right: 22px;
+        z-index: 9998;
+        background: rgba(12, 20, 38, 0.62);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(200, 226, 255, 0.28);
+        color: rgba(236, 245, 255, 0.92);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+        font-size: 13px;
+        padding: 8px 15px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      }
+      #customFab:hover {
+        background: rgba(34, 58, 96, 0.78);
+        border-color: rgba(210, 236, 255, 0.65);
+        transform: translateY(-1px);
+      }
+      #customModalMask {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(3, 6, 16, 0.72);
+        backdrop-filter: blur(10px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      }
+      #customModalMask.open { display: flex; }
+      #customModalCard {
+        width: min(440px, 94vw);
+        max-height: 90vh;
+        overflow-y: auto;
+        background: rgba(13, 20, 38, 0.95);
+        border: 1px solid rgba(190, 222, 255, 0.26);
+        border-radius: 16px;
+        padding: 22px;
+        color: #eef5ff;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      }
+      .cm-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+      .cm-head h3 { margin: 0; font-size: 16px; font-weight: 600; }
+      .cm-close { background: none; border: none; color: rgba(255,255,255,0.65); font-size: 22px; cursor: pointer; }
+      .cm-field { margin-bottom: 12px; }
+      .cm-field label { display: block; font-size: 12px; color: rgba(210, 228, 250, 0.78); margin-bottom: 5px; }
+      .cm-field input, .cm-field select {
+        width: 100%; box-sizing: border-box;
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(190, 222, 255, 0.24);
+        border-radius: 9px; color: #fff; font-size: 13.5px; padding: 9px 11px; outline: none;
+      }
+      .cm-field select option { background: #10192e; color: #fff; }
+      .cm-btns { display: flex; gap: 10px; margin-top: 16px; }
+      .cm-btn-p { flex: 1; background: linear-gradient(135deg, #3b82f6, #6366f1); color: #fff; border: none; padding: 10px; border-radius: 9px; font-size: 13.5px; cursor: pointer; }
+      .cm-btn-s { flex: 1; background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(190,222,255,0.28); padding: 10px; border-radius: 9px; font-size: 13.5px; cursor: pointer; }
+      #cmToast {
+        position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+        z-index: 10000; background: rgba(16, 28, 52, 0.94); border: 1px solid rgba(160, 220, 255, 0.45);
+        color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px;
+        opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+      }
+      #cmToast.show { opacity: 1; }
+    </style>
+    <script type="module" crossorigin src="./assets/index-DCeGiorx.js"></script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <button id="customFab" type="button">✏️ 改名字 / 主题</button>
+    <div id="customModalMask">
+      <div id="customModalCard">
+        <div class="cm-head">
+          <h3>✏️ 定制专属极光圣诞树</h3>
+          <button class="cm-close" id="cmCloseBtn" type="button">&times;</button>
+        </div>
+        <div class="cm-field">
+          <label for="cmName">对方名字（会显示在圣诞树旁与开场）</label>
+          <input id="cmName" type="text" placeholder="例如：小美 / Alice" maxlength="24" />
+        </div>
+        <div class="cm-field">
+          <label for="cmTitle">开场祝福语</label>
+          <input id="cmTitle" type="text" placeholder="雪落成冬，树亮成星，愿你平安顺遂" maxlength="64" />
+        </div>
+        <div class="cm-field">
+          <label for="cmWish">轻触树顶星光的悄悄话</label>
+          <input id="cmWish" type="text" placeholder="岁岁无虞，长安常乐，祝你祝我祝我们" maxlength="48" />
+        </div>
+        <div class="cm-field">
+          <label for="cmSign">你的署名（可选）</label>
+          <input id="cmSign" type="text" placeholder="例如：来自最懂你的人" maxlength="32" />
+        </div>
+        <div class="cm-field">
+          <label for="cmTheme">极光与圣诞树配色主题</label>
+          <select id="cmTheme">
+            <option value="classic">银雪极光（经典原版）</option>
+            <option value="rose">樱花粉雪</option>
+            <option value="gold">香槟鎏金</option>
+            <option value="ice">极地冰晶</option>
+            <option value="lavender">薰衣草紫梦</option>
+            <option value="mint">薄荷雪青</option>
+            <option value="sunset">晚霞橘粉</option>
+            <option value="emerald">经典森绿</option>
+          </select>
+        </div>
+        <div class="cm-btns">
+          <button class="cm-btn-p" id="cmApplyBtn" type="button">立即生效</button>
+          <button class="cm-btn-s" id="cmCopyBtn" type="button">复制专属分享链接</button>
         </div>
       </div>
     </div>
-  </section>
+    <div id="cmToast">已复制专属链接！</div>
+    <script>
+      (function () {
+        var sp = new URLSearchParams(window.location.search);
+        var fab = document.getElementById('customFab');
+        var mask = document.getElementById('customModalMask');
+        var toast = document.getElementById('cmToast');
+        if (sp.get('view') === '1') fab.style.display = 'none';
 
-  <!-- Act 3: Noel.js Code Overlay (visible in Tree / Dual modes) -->
-  <aside class="noel-code" id="noelCodePanel" aria-label="noel.js">
-    <div class="noel-code-head">noel.js</div>
-    <div id="noelCodeLines"></div>
-  </aside>
-
-  <!-- Act 3: Finale Title & Interactive Buttons -->
-  <footer class="finale-hud" id="finaleHud">
-    <div class="finale-title" id="finaleTitleText">Happy Birthday</div>
-    <div class="finale-actions">
-      <button class="magic-btn" id="blowCandlesBtn" type="button">🕯️ 吹灭蜡烛 · 许愿</button>
-      <button class="magic-btn" id="fireworkBtn" type="button">🎆 放一束爱心烟花</button>
-    </div>
-  </footer>
-
-  <!-- Customizer Modal -->
-  <div class="modal-backdrop" id="customModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h2>✏️ 自定义名字、祝福语与字体</h2>
-        <button class="close-x" id="closeModalBtn" type="button">&times;</button>
-      </div>
-
-      <div class="field">
-        <label for="inpName">对方名字（会显示在开场、信封、贺卡和结尾）</label>
-        <input id="inpName" type="text" placeholder="例如：小美 / Alice / 亲爱的你" maxlength="32" />
-      </div>
-
-      <div class="field">
-        <label for="inpOpening">开场主标题</label>
-        <input id="inpOpening" type="text" placeholder="Today belongs to you" maxlength="60" />
-      </div>
-
-      <div class="field">
-        <label for="inpEnding">结尾大字（可改生日快乐 / 圣诞快乐 / 任意文字）</label>
-        <input id="inpEnding" type="text" placeholder="Happy Birthday" maxlength="60" />
-      </div>
-
-      <div class="field">
-        <label for="inpLetter">信封里的手写贺卡内容</label>
-        <textarea id="inpLetter" rows="4" maxlength="360"></textarea>
-      </div>
-
-      <div class="field">
-        <label for="inpFont">标题字体风格</label>
-        <select id="inpFont">
-          <option value="vibes">浪漫英文花体 (Great Vibes)</option>
-          <option value="dancing">优雅手写体 (Dancing Script)</option>
-          <option value="chinese">诗意中文楷/宋体 (Noto Serif SC)</option>
-          <option value="playfair">高级衬线体 (Playfair Display)</option>
-        </select>
-      </div>
-
-      <div class="modal-actions">
-        <button class="btn-primary" id="applyCustomBtn" type="button">立即生效</button>
-        <button class="btn-secondary" id="copyLinkBtn" type="button">复制专属分享链接</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast">已复制专属链接！</div>
-
-  <script src="./bundle.js"></script>
-</body>
+        function fillInputs() {
+          document.getElementById('cmName').value = sp.get('to') || sp.get('name') || '';
+          document.getElementById('cmTitle').value = sp.get('title') || '';
+          document.getElementById('cmWish').value = sp.get('wish') || '';
+          document.getElementById('cmSign').value = sp.get('sign') || '';
+          document.getElementById('cmTheme').value = sp.get('theme') || 'classic';
+        }
+        function buildUrl(isShare) {
+          var u = new URL(window.location.href);
+          u.search = '';
+          var name = document.getElementById('cmName').value.trim();
+          var title = document.getElementById('cmTitle').value.trim();
+          var wish = document.getElementById('cmWish').value.trim();
+          var sign = document.getElementById('cmSign').value.trim();
+          var theme = document.getElementById('cmTheme').value;
+          if (theme && theme !== 'classic') u.searchParams.set('theme', theme);
+          if (name) { u.searchParams.set('to', name); u.searchParams.set('name', name); }
+          if (title) u.searchParams.set('title', title);
+          if (wish) u.searchParams.set('wish', wish);
+          if (sign) u.searchParams.set('sign', sign);
+          if (isShare) u.searchParams.set('view', '1');
+          return u.toString();
+        }
+        fab.addEventListener('click', function () { fillInputs(); mask.classList.add('open'); });
+        document.getElementById('cmCloseBtn').addEventListener('click', function () { mask.classList.remove('open'); });
+        mask.addEventListener('click', function (e) { if (e.target === mask) mask.classList.remove('open'); });
+        document.getElementById('cmApplyBtn').addEventListener('click', function () {
+          window.location.href = buildUrl(false);
+        });
+        document.getElementById('cmCopyBtn').addEventListener('click', function () {
+          var link = buildUrl(true);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(link).then(function () {
+              toast.classList.add('show');
+              setTimeout(function () { toast.classList.remove('show'); }, 2400);
+            }).catch(function () { prompt('请复制下方专属链接：', link); });
+          } else {
+            prompt('请复制下方专属链接：', link);
+          }
+        });
+      })();
+    </script>
+  </body>
 </html>
